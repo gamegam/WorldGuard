@@ -7,6 +7,7 @@ use gamegam\WorldGuardPlugin\command\WorldGuardCommand;
 use gamegam\WorldGuardPlugin\EventListener\Blocks;
 use gamegam\WorldGuardPlugin\EventListener\WorldGuardEvent\{BlockGuard, Damage, Entity, Players};
 use gamegam\WorldGuardPlugin\Language\LanguageFile;
+use pocketmine\player\Player;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Filesystem;
 use pocketmine\utils\SingletonTrait;
@@ -55,7 +56,7 @@ class Main extends PluginBase{
 			new WorldGuardCommand($this),
             new worldFullCommand()
 		]);
-		$this->registerEvnet([
+		$this->registerEvent([
 			new Blocks($this),
 			new BlockGuard($this),
 			new Damage($this),
@@ -66,7 +67,8 @@ class Main extends PluginBase{
 
 		$this->getScheduler()->scheduleRepeatingTask(new Task(), 0);
 
-		foreach ($this->db["name"] as $name => $array) {
+		foreach ($this->db["name"] ?? []  as $name => $array) {
+            $this->getServer()->getLogger()->info("§a{$name}이 활성화되었습니다.");
 			$pos1 = explode(":", $array["pos1"]);
 			$pos2 = explode(":", $array["pos2"]);
 			$world = $array["world"] ?? "world";
@@ -81,7 +83,7 @@ class Main extends PluginBase{
 				'world' => $world
 			];
 
-			$this->zoneCache[$name] = $data;
+			$this->cache[$name] = $data;
 
 			$minGX = $data['minX'] >> 7;
 			$maxGX = $data['maxX'] >> 7;
@@ -104,13 +106,13 @@ class Main extends PluginBase{
 		return $this->getServer()->isOp($name);
 	}
 
-	public function registerEvnet(array $s){
+	public function registerEvent(array $s){
 		foreach($s as $list){
 			$this->getServer()->getPluginManager()->registerEvents($list, $this);
 		}
 	}
 
-	public function message(\pocketmine\player\Player $player, string $message){
+	public function message(Player $player, string $message){
 		if ($this->getConfig()->get("warn_message") === true){
 			$player->sendMessage(WorldGuard::getInstance()->getTag(). $message);
 		}

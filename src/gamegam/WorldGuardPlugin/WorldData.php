@@ -24,25 +24,23 @@ class WorldData{
 		return isset($this->api->db["name"][$name]);
 	}
 
-	public function isInside(Position $position, $minX, $minY, $minZ, $maxX, $maxY, $maxZ, $world) : bool
-	{
-		$posX = $position->getX();
-		$posY = $position->getY();
-		$posZ = $position->getZ();
-		$realMinX = $minX < $maxX ? $minX : $maxX;
-		$realMaxX = $minX > $maxX ? $minX : $maxX;
-		if ($posX < $realMinX || $posX > $realMaxX) return false;
-		$realMinY = $minY < $maxY ? $minY : $maxY;
-		$realMaxY = $minY > $maxY ? $minY : $maxY;
+    public function isInside(Position $position, $minX, $minY, $minZ, $maxX, $maxY, $maxZ, $world) : bool
+    {
+        $posX = $position->getX();
+        $posY = $position->getY();
+        $posZ = $position->getZ();
+        $realMinX = $minX < $maxX ? $minX : $maxX;
+        $realMaxX = $minX > $maxX ? $minX : $maxX;
+        if ($posX < $realMinX || $posX > $realMaxX)return false;
+        $realMinY = $minY < $maxY ? $minY : $maxY;
+        $realMaxY = $minY > $maxY ? $minY : $maxY;
 
-		if ($posY < $realMinY || $posY > $realMaxY) return false;
+        if ($posY < $realMinY || $posY > $realMaxY)return false;
+        $realMinZ = $minZ < $maxZ ? $minZ : $maxZ;
+        $realMaxZ = $minZ > $maxZ ? $minZ : $maxZ;
 
-		$realMinZ = $minZ < $maxZ ? $minZ : $maxZ;
-		$realMaxZ = $minZ > $maxZ ? $minZ : $maxZ;
-
-		return $position->getWorld()->getFolderName() == $world && $posZ >= $realMinZ && $posZ <= $realMaxZ;
-	}
-
+        return $position->getWorld()->getFolderName() == $world && $posZ >= $realMinZ && $posZ <= $realMaxZ;
+    }
 	public function WorldData($name):array{
 		if ($this->isName($name)){
 			return $this->api->db["name"][$name];
@@ -63,15 +61,14 @@ class WorldData{
 
 		if (isset($this->api->grid[$world][$gx][$gz])) {
 			foreach ($this->api->grid[$world][$gx][$gz] as $zoneName) {
-				$d = $this->api->zoneCache[$zoneName] ?? null;
+				$d = $this->api->cache[$zoneName] ?? null;
 				if ($d === null){
-					unset($this->api->zoneCache[$zoneName]);
+					unset($this->api->cache[$zoneName]);
 					continue;
 				}
 				if ($x >= $d['minX'] && $x <= $d['maxX'] &&
 					$y >= $d['minY'] && $y <= $d['maxY'] &&
 					$z >= $d['minZ'] && $z <= $d['maxZ']) {
-
 					$name = $zoneName;
 					break;
 				}
@@ -85,8 +82,8 @@ class WorldData{
 		if ($this->isName($name)){
 			$world = $this->api->db["name"][$name]["world"] ?? null;
 
-			if ($world !== null && isset($this->zoneCache[$name])) {
-				$d = $this->api->zoneCache[$name];
+			if ($world !== null && isset($this->cache[$name])) {
+				$d = $this->api->cache[$name];
 				$minGX = $d['minX'] >> 7;
 				$maxGX = $d['maxX'] >> 7;
 				$minGZ = $d['minZ'] >> 7;
@@ -104,7 +101,7 @@ class WorldData{
 				}
 			}
 
-			unset($this->api->zoneCache[$name]);
+			unset($this->api->cache[$name]);
 			unset($this->api->block[$name], $this->api->db["name"][$name]);
 			$this->api->save();
 		}
@@ -121,12 +118,12 @@ class WorldData{
 
 		if (isset($this->api->grid[$world][$gx][$gz])) {
 			foreach ($this->api->grid[$world][$gx][$gz] as $zoneName) {
-				$d = $this->api->zoneCache[$zoneName] ?? null;
+				$d = $this->api->cache[$zoneName] ?? null;
 				if ($d === null){
-					unset($this->api->zoneCache[$zoneName]);
+					unset($this->api->cache[$zoneName]);
 					continue;
 				}
-				if ($this->isInside($position, $d['minX'], $d['minY'], $d['minZ'], $d['maxX'], $d['maxY'], $d['maxZ'], $zoneName)){
+				if ($this->isInside($position, $d['minX'], $d['minY'], $d['minZ'], $d['maxX'], $d['maxY'], $d['maxZ'], $d["world"])){
 					return true;
 				}
 			}
@@ -195,7 +192,7 @@ class WorldData{
 				$minZ = (int)min($ex1[2], $ex2[2]);
 				$maxZ = (int)max($ex1[2], $ex2[2]);
 
-				$this->api->zoneCache[$name] = [
+				$this->api->cache[$name] = [
 					'minX' => $minX, 'maxX' => $maxX,
 					'minY' => $minY, 'maxY' => $maxY,
 					'minZ' => $minZ, 'maxZ' => $maxZ,

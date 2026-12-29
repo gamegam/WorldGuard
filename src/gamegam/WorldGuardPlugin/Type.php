@@ -29,7 +29,7 @@ class Type{
 		"fly" => "fly",
 		"bow" => "bow",
 		"ender_pearl" => "ender_pearl",
-		"entry" => "entry"
+		"entry" => "entry",
 	];
 
 	private array $flag = [];
